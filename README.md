@@ -31,6 +31,10 @@ npm run dev
 
 The Vite app opens on port 5173. A worker bootstraps historical klines, then multiplexes Binance and Bybit streams. If the exchanges are unreachable, the worker falls back to a deterministic demo book so the UI still renders.
 
+For a public URL (not localhost), build the static UI and host `dist/` on GitHub Pages, Cloudflare Pages, or any static host. After merging to `main`, enable **Settings → Pages → GitHub Actions** to publish:
+
+`https://pixi745.github.io/Crypto-Analyzer/`
+
 ```bash
 npm run build
 npm start          # Node ingestion server + static UI on :8787
