@@ -29,7 +29,7 @@ npm test
 npm run dev
 ```
 
-The Vite app opens on port 5173. A worker bootstraps historical klines, then multiplexes Binance and Bybit streams. If the exchanges are unreachable, the worker falls back to a deterministic demo book so the UI still renders.
+The Vite app opens on **http://localhost:3000**. A worker bootstraps historical klines, then multiplexes Binance and Bybit streams. If the exchanges are unreachable, the worker falls back to a deterministic demo book so the UI still renders.
 
 The production site is **https://zigzagscan.com**. Register that domain (it is currently available), then point DNS at GitHub Pages:
 

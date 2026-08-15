@@ -5,7 +5,7 @@
   "description": "Production-ready non-repainting ZigZag crypto scanner with multi-exchange ingestion and a 60 FPS glassmorphic UI.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 3000 --host 0.0.0.0 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "test": "vitest run",
