@@ -36,6 +36,7 @@ export class IngestionPipeline {
   private statuses = new Map<ExchangeId, ConnectionStatus>();
   private universe: MarketSymbol[] = [];
   private options: PipelineOptions = DEFAULT_PIPELINE;
+  private emitTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly onUpdate?: (snapshot: PipelineSnapshot) => void) {}
 
@@ -104,6 +105,8 @@ export class IngestionPipeline {
     this.bybit?.disconnect();
     this.binance = null;
     this.bybit = null;
+    if (this.emitTimer) clearTimeout(this.emitTimer);
+    this.emitTimer = null;
   }
 
   snapshot(): PipelineSnapshot {
@@ -120,7 +123,11 @@ export class IngestionPipeline {
   }
 
   private emit(): void {
-    this.onUpdate?.(this.snapshot());
+    if (this.emitTimer) return;
+    this.emitTimer = setTimeout(() => {
+      this.emitTimer = null;
+      this.onUpdate?.(this.snapshot());
+    }, 200);
   }
 
   private onError(exchange: ExchangeId, error: unknown): void {

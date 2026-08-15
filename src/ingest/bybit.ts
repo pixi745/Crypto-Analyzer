@@ -1,6 +1,7 @@
 import { toFixed } from "../engine/fixed-point.ts";
 import type { Candle, Timeframe } from "../engine/types.ts";
 import { TIMEFRAME_BYBIT, TIMEFRAME_MS } from "../engine/types.ts";
+import { isSpotUsdt } from "./binance.ts";
 import { Heartbeat, nextBackoff } from "./heartbeat.ts";
 import type { MarketSymbol, StreamHandlers } from "./types.ts";
 
@@ -15,7 +16,7 @@ export async function fetchBybitUniverse(quote = "USDT"): Promise<MarketSymbol[]
   };
   const rows = body.result?.list ?? [];
   return rows
-    .filter((row) => row.symbol.endsWith(quote))
+    .filter((row) => isSpotUsdt(row.symbol, quote))
     .map((row) => ({
       exchange: "bybit" as const,
       symbol: row.symbol,

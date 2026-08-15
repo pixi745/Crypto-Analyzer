@@ -1,4 +1,4 @@
-import { fromFixed, pctChange, toFixed, withinPct } from "./fixed-point.ts";
+import { pctChange, toFixed, withinPct } from "./fixed-point.ts";
 import { candleCloses, candleVolumes, ema, lastDefined, rsi, sma } from "./indicators.ts";
 import type { Candle, ConfluenceBreakdown, Pivot, ScannerConfig } from "./types.ts";
 import { DEFAULT_SCANNER } from "./types.ts";
@@ -68,7 +68,6 @@ export function scoreEma(
   const closes = candleCloses(candles);
   const ema50 = ema(closes, fast);
   const ema200 = ema(closes, slow);
-  const price = fromFixed(pivot.price);
   const a = ema50[pivot.index];
   const b = ema200[pivot.index];
   if (a !== undefined && Number.isFinite(a) && withinPct(pivot.price, toFixed(a), touchPct)) {
@@ -85,7 +84,6 @@ export function scoreEma(
     if (last50 !== undefined && Math.abs(lastClose - last50) / last50 <= touchPct) return 80;
     if (last200 !== undefined && Math.abs(lastClose - last200) / last200 <= touchPct) return 80;
   }
-  void price;
   return 0;
 }
 

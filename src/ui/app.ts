@@ -227,6 +227,7 @@ export class ScannerApp {
       <header class="card-header">
         <div class="symbol-info">
           <h2></h2>
+          <small class="exchange-label"></small>
           <span class="status-tag"></span>
         </div>
         <div class="score-badge">
@@ -259,6 +260,7 @@ export class ScannerApp {
     if (!card) return;
     card.classList.toggle("glass-panel-active", this.selected === id || signal.status === "bullish_breakout_confirmed");
     card.querySelector("h2")!.textContent = formatSymbol(signal.symbol);
+    card.querySelector(".exchange-label")!.textContent = signal.exchange;
     const tag = card.querySelector(".status-tag")!;
     tag.className = `status-tag ${statusClass(signal.status)}`;
     tag.textContent = statusLabel(signal.status);

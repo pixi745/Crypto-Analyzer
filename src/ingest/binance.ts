@@ -4,19 +4,61 @@ import { TIMEFRAME_BINANCE } from "../engine/types.ts";
 import { Heartbeat, nextBackoff } from "./heartbeat.ts";
 import type { MarketSymbol, StreamHandlers } from "./types.ts";
 
-const REST = "https://api.binance.com";
-const WS = "wss://stream.binance.com:9443/stream";
+const REST_HOSTS = [
+  "https://data-api.binance.vision",
+  "https://api.binance.com",
+  "https://api1.binance.com",
+];
+const WS_HOSTS = [
+  "wss://data-stream.binance.vision/stream",
+  "wss://stream.binance.com:9443/stream",
+];
 const MAX_STREAMS_PER_SOCKET = 180;
 
+const STABLE_BASES = new Set([
+  "USDC",
+  "FDUSD",
+  "TUSD",
+  "BUSD",
+  "DAI",
+  "USD1",
+  "USDE",
+  "USDP",
+  "EUR",
+  "AEUR",
+  "USDT",
+]);
+
+export function isSpotUsdt(symbol: string, quote = "USDT"): boolean {
+  if (!symbol.endsWith(quote)) return false;
+  const base = symbol.slice(0, -quote.length);
+  if (STABLE_BASES.has(base)) return false;
+  if (/(UP|DOWN|BULL|BEAR)$/.test(base)) return false;
+  return true;
+}
+
+async function binanceGet(path: string): Promise<Response> {
+  let last: Error | null = null;
+  for (const host of REST_HOSTS) {
+    try {
+      const response = await fetch(`${host}${path}`);
+      if (response.ok) return response;
+      last = new Error(`Binance ${path} HTTP ${response.status} via ${host}`);
+    } catch (error) {
+      last = error instanceof Error ? error : new Error(String(error));
+    }
+  }
+  throw last ?? new Error(`Binance ${path} failed`);
+}
+
 export async function fetchBinanceUniverse(quote = "USDT"): Promise<MarketSymbol[]> {
-  const response = await fetch(`${REST}/api/v3/ticker/24hr`);
-  if (!response.ok) throw new Error(`Binance ticker HTTP ${response.status}`);
+  const response = await binanceGet("/api/v3/ticker/24hr");
   const rows = (await response.json()) as Array<{
     symbol: string;
     quoteVolume: string;
   }>;
   return rows
-    .filter((row) => row.symbol.endsWith(quote) && !row.symbol.includes("UP") && !row.symbol.includes("DOWN"))
+    .filter((row) => isSpotUsdt(row.symbol, quote))
     .map((row) => ({
       exchange: "binance" as const,
       symbol: row.symbol,
@@ -33,9 +75,7 @@ export async function fetchBinanceKlines(
   limit = 500,
 ): Promise<Candle[]> {
   const interval = TIMEFRAME_BINANCE[timeframe];
-  const url = `${REST}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Binance klines HTTP ${response.status} for ${symbol}`);
+  const response = await binanceGet(`/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
   const rows = (await response.json()) as Array<
     [number, string, string, string, string, string, number, string, number, string, string, string]
   >;
@@ -107,7 +147,7 @@ export class BinanceStream {
 
   private openSocket(streams: string[], timeframe: Timeframe, attempt = 0): void {
     if (this.closed) return;
-    const url = `${WS}?streams=${streams.join("/")}`;
+    const url = `${WS_HOSTS[attempt % WS_HOSTS.length]}?streams=${streams.join("/")}`;
     const socket = new WebSocket(url);
     this.sockets.push(socket);
 
