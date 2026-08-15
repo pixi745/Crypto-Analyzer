@@ -87,6 +87,14 @@ export class ScannerApp {
   private mountShell(): void {
     this.root.innerHTML = `
       <div class="app-container">
+        <div class="brand-bar">
+          <a class="brand" href="https://zigzagscan.com/">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>ZigZag Scan</span>
+            <small>zigzagscan.com</small>
+          </a>
+          <p>Non-repainting swing scanner for live crypto markets.</p>
+        </div>
         <header class="control-header neumorphic-card">
           <input class="search-input" type="search" placeholder="Search Crypto (e.g., BTC, ETH)..." />
           <div class="timeframe-selector" data-role="timeframes"></div>

@@ -31,9 +31,17 @@ npm run dev
 
 The Vite app opens on port 5173. A worker bootstraps historical klines, then multiplexes Binance and Bybit streams. If the exchanges are unreachable, the worker falls back to a deterministic demo book so the UI still renders.
 
-For a public URL (not localhost), build the static UI and host `dist/` on GitHub Pages, Cloudflare Pages, or any static host. After merging to `main`, enable **Settings → Pages → GitHub Actions** to publish:
+The production site is **https://zigzagscan.com**. Register that domain (it is currently available), then point DNS at GitHub Pages:
 
-`https://pixi745.github.io/Crypto-Analyzer/`
+```
+A      @    185.199.108.153
+A      @    185.199.109.153
+A      @    185.199.110.153
+A      @    185.199.111.153
+CNAME  www  pixi745.github.io
+```
+
+Enable **Settings → Pages → GitHub Actions** after merging to `main`. The workflow publishes `dist/` and the `CNAME` file binds the custom domain.
 
 ```bash
 npm run build

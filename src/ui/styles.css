@@ -42,6 +42,44 @@ body {
   padding: 22px 0 48px;
 }
 
+.brand-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand small {
+  color: var(--emerald);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.brand-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #10d99a, #4d7cff);
+  box-shadow: 0 0 16px rgba(16, 217, 154, 0.45);
+}
+
+.brand-bar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .neumorphic-card,
 .glass-panel,
 .signal-card,
@@ -360,6 +398,10 @@ body {
 }
 
 @media (max-width: 1080px) {
+  .brand-bar {
+    flex-direction: column;
+  }
+
   .control-header,
   .layout,
   .vector-row,
