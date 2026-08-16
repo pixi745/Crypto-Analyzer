@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto-Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◎</span>
+        <h1>Crypto-Analyzer</h1>
+      </div>
+      <p class="tagline">Technical analysis dashboard for crypto markets</p>
+    </header>
+
+    <section class="controls">
+      <div class="field">
+        <label for="coin">Asset</label>
+        <select id="coin">
+          {% for cid, label in coins.items() %}
+          <option value="{{ cid }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="days">Range</label>
+        <select id="days">
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+      </div>
+      <button id="analyze-btn">Analyze</button>
+    </section>
+
+    <section id="status" class="status hidden"></section>
+
+    <section id="results" class="results hidden">
+      <div class="cards">
+        <div class="card">
+          <span class="card-label">Latest Price</span>
+          <span id="latest-price" class="card-value">—</span>
+        </div>
+        <div class="card">
+          <span class="card-label">Change (period)</span>
+          <span id="percent-change" class="card-value">—</span>
+        </div>
+        <div class="card">
+          <span class="card-label">RSI (14)</span>
+          <span id="rsi" class="card-value">—</span>
+        </div>
+        <div class="card">
+          <span class="card-label">Volatility</span>
+          <span id="volatility" class="card-value">—</span>
+        </div>
+        <div class="card signal-card">
+          <span class="card-label">Signal</span>
+          <span id="signal" class="card-value signal">—</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="price-chart"></canvas>
+      </div>
+
+      <div class="rationale">
+        <h3>Why this signal?</h3>
+        <ul id="rationale-list"></ul>
+        <p id="source-note" class="source-note"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
